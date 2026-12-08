@@ -69,8 +69,8 @@ async function sendCampaign(){
       recipients,subject:$('subject').value,html:$('htmlContent').value,sender_name:$('senderName').value,consent_confirmed:true
     })});
     const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not start campaign');
-    state.campaignId=d.campaign_id;message('Campaign started.');await pollJob(state.campaignId);
-    state.poller=setInterval(()=>pollJob(state.campaignId),1200);
+    state.campaignId=d.campaign_id;message('Campaign started.');
+    state.poller=setInterval(()=>pollJob(state.campaignId),1200);await pollJob(state.campaignId);
   }catch(e){$('sendBtn').disabled=false;message(e.message,'error');}
 }
 $('recipients').addEventListener('input',updateCount);
