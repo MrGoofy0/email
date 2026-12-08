@@ -57,6 +57,10 @@ def init_db():
             )
         """)
         conn.execute("CREATE INDEX IF NOT EXISTS idx_logs_created ON email_logs(created_at DESC)")
+        conn.execute("""CREATE TABLE IF NOT EXISTS app_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        )""")
 
 def local_client_only():
     raw_ip = request.remote_addr or ""
@@ -77,11 +81,16 @@ def protect_local_network():
         if parsed.netloc.lower() != request.host.lower():
             return jsonify(error="Cross-origin requests are not allowed."), 403
 
+def get_sender_name():
+    with db() as conn:
+        row = conn.execute("SELECT value FROM app_settings WHERE key = 'sender_name'").fetchone()
+    return (row["value"] if row else os.getenv("SENDER_NAME", "GoofyMail")).strip() or "GoofyMail"
+
 def smtp_settings():
     return {
         "email": os.getenv("GMAIL_ADDRESS", "").strip(),
         "app_password": os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "").strip(),
-        "sender_name": os.getenv("SENDER_NAME", "GoofyMail").strip() or "GoofyMail",
+        "sender_name": get_sender_name(),
     }
 
 def validate_email(value):
@@ -108,6 +117,20 @@ def config():
     return jsonify(ready=bool(settings["email"] and settings["app_password"]),
                    sender=settings["email"], sender_name=settings["sender_name"],
                    max_recipients=MAX_RECIPIENTS)
+
+@app.post("/api/settings/sender")
+def save_sender_name():
+    data = request.get_json(silent=True) or {}
+    name = str(data.get("sender_name", "")).strip()
+    if not name or len(name) > 100 or any(ord(ch) < 32 for ch in name):
+        return jsonify(error="Sender Name ১–১০০ অক্ষরের মধ্যে দিতে হবে।"), 400
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO app_settings(key,value) VALUES('sender_name',?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (name,)
+        )
+    return jsonify(ok=True, sender_name=name, message="Sender Name saved successfully.")
 
 @app.post("/api/test-smtp")
 def test_smtp():
