@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GoofyMail — Email Campaign Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">G</span><span>GoofyMail<small>EMAIL WORKSPACE</small></span></a>
+    <div class="status"><i id="statusDot"></i><span id="smtpStatus">Checking SMTP…</span></div>
+  </header>
+  <main class="layout">
+    <section class="intro">
+      <div><p class="eyebrow">LOCAL EMAIL WORKSPACE</p><h1>এক জায়গায় Email Campaign তৈরি ও পরিচালনা করো।</h1><p class="muted">Gmail SMTP ব্যবহার করে প্রত্যেক recipient-কে আলাদা email পাঠানো হবে।</p></div>
+      <button class="button secondary" id="testSmtp">Test Gmail SMTP</button>
+    </section>
+    <div class="notice"><strong>ব্যবহারের নিয়ম:</strong> কেবল যেসব ব্যক্তি email পাওয়ার সম্মতি দিয়েছেন, তাদেরই পাঠাও। Sender হিসেবে শুধু তোমার authenticated Gmail address ব্যবহৃত হবে। একই Wi-Fi-এর অন্যরাও এই Dashboard ব্যবহার করতে পারে।</div>
+    <section class="stats">
+      <article><span>Max recipients / campaign</span><strong>{{ max_recipients }}</strong></article>
+      <article><span>Sender account</span><strong id="senderAddress">Not configured</strong></article>
+      <article><span>Delivery method</span><strong>Individual email</strong></article>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">NEW CAMPAIGN</p><h2>Compose email</h2></div><span class="step">01 / COMPOSE</span></div>
+      <div class="form-grid">
+        <label>Sender name<input id="senderName" maxlength="100" placeholder="Your name / brand"></label>
+        <label>Subject<input id="subject" maxlength="200" placeholder="Email subject"></label>
+      </div>
+      <div class="recipient-head"><label for="recipients">Recipients <small>Comma, space বা new line দিয়ে আলাদা করো</small></label><label class="upload">Import CSV<input id="csvFile" type="file" accept=".csv,text/csv"></label></div>
+      <textarea id="recipients" rows="5" placeholder="person@example.com&#10;another@example.com"></textarea>
+      <div class="editor-head"><div><label for="htmlContent">HTML email content</label><small>Inline CSS ব্যবহার করলে email client-এ compatibility ভালো হয়।</small></div><button class="text-button" id="sampleBtn">Load sample</button></div>
+      <div class="editor-grid">
+        <textarea id="htmlContent" class="code-editor" spellcheck="false" placeholder="Paste your email HTML here…"></textarea>
+        <div class="preview-wrap"><div class="preview-label">LIVE PREVIEW</div><iframe id="preview" title="Email preview" sandbox=""></iframe></div>
+      </div>
+      <label class="consent"><input type="checkbox" id="consent"><span>আমি নিশ্চিত করছি, তালিকার প্রত্যেক recipient এই email পাওয়ার সম্মতি দিয়েছেন এবং email-টি বৈধ উদ্দেশ্যে পাঠানো হচ্ছে।</span></label>
+      <div class="actions"><span id="recipientCount" class="muted">0 valid recipients (max 50)</span><button class="button primary" id="sendBtn">Send campaign</button></div>
+      <div id="progressArea" class="progress-area" hidden><div class="progress-title"><strong id="progressTitle">Sending…</strong><span id="progressCount">0 / 0</span></div><div class="progress-track"><div id="progressBar"></div></div><p id="progressMessage" class="muted"></p></div>
+      <p id="message" role="status" class="message"></p>
+    </section>
+    <section class="panel history-panel">
+      <div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Sent history</h2></div><button class="text-button" id="refreshHistory">Refresh</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Recipient</th><th>Subject</th><th>Status</th><th>Date</th></tr></thead><tbody id="historyBody"><tr><td colspan="4" class="empty">No email history yet.</td></tr></tbody></table></div>
+    </section>
+    <footer>GoofyMail · Runs locally on your Termux device · Port 9001</footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
