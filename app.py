@@ -8,6 +8,7 @@ import ssl
 import threading
 import time
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from email.message import EmailMessage
 from email.utils import formataddr
@@ -27,12 +28,20 @@ MAX_RECIPIENTS = 50
 jobs = {}
 jobs_lock = threading.Lock()
 
+@contextmanager
 def db():
     import sqlite3
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=15)
     conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 def init_db():
     with db() as conn:
