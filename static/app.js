@@ -15,6 +15,17 @@ async function loadConfig(){
     $('senderName').value=d.sender_name||'';
   }catch(e){$('smtpStatus').textContent='Connection unavailable';}
 }
+async function saveSenderName(){
+  const name=$('senderName').value.trim();
+  if(!name||name.length>100){message('Sender Name ১–১০০ অক্ষরের মধ্যে দিতে হবে।','error');return;}
+  $('saveSenderName').disabled=true;
+  try{
+    const r=await fetch('/api/settings/sender',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sender_name:name})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save sender name');
+    message('Sender Name saved. পরবর্তী campaign-এ এটি default হিসেবে ব্যবহার হবে।','success');
+  }catch(e){message(e.message,'error');}
+  finally{$('saveSenderName').disabled=false;}
+}
 async function testSmtp(){
   $('testSmtp').disabled=true; message('Testing Gmail SMTP…');
   try{const r=await fetch('/api/test-smtp',{method:'POST'});const d=await r.json();message(d.message,d.ok?'success':'error');}
@@ -76,6 +87,7 @@ async function sendCampaign(){
 $('recipients').addEventListener('input',updateCount);
 $('htmlContent').addEventListener('input',updatePreview);
 $('testSmtp').addEventListener('click',testSmtp);
+$('saveSenderName').addEventListener('click',saveSenderName);
 $('sendBtn').addEventListener('click',sendCampaign);
 $('refreshHistory').addEventListener('click',refreshHistory);
 $('csvFile').addEventListener('change',async e=>{
